@@ -1,0 +1,28 @@
+a#thumbnail.nahida-overlay-anchor {
+  position: relative !important;
+  overflow: hidden !important;
+  display: block !important;
+}
+
+a#thumbnail.nahida-overlay-anchor::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+
+  /* Use the CSS variable injected by JS */
+  background-image: var(--nahida-img) !important;
+  background-size: contain !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+
+  pointer-events: none !important;
+  z-index: 10 !important;
+
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+/* Optional: Subtle glow effect on hover */
+a#thumbnail.nahida-overlay-anchor:hover::before {
+  filter: drop-shadow(0 0 8px rgba(120, 255, 180, 0.6));
+}

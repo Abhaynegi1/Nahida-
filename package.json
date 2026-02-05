@@ -1,0 +1,12 @@
+{
+    "name": "youtube-green-overlay",
+    "version": "1.0.0",
+    "description": "Adds a green screen overlay to all YouTube thumbnails",
+    "devDependencies": {
+        "typescript": "^5.0.0",
+        "@types/chrome": "^0.0.254"
+    },
+    "scripts": {
+        "build": "tsc"
+    }
+}

@@ -1,48 +1,37 @@
 (() => {
-  const imageUrl = chrome.runtime.getURL("hq720-removebg-preview.png");
-  let lastUrl = location.href;
+    const imageUrl = chrome.runtime.getURL("hq720-removebg-preview.png");
 
-  /**
-   * Main logic to find thumbnails and apply the CSS-variable-based sticker.
-   * This handles the Zero-Height / Shadow DOM issue by using the Anchor + Pseudo-element.
-   */
-  function applyNahidaStickers() {
-    const anchors = document.querySelectorAll<HTMLElement>("a#thumbnail");
-
-    anchors.forEach(el => {
-      // Check if already applied to avoid redundant work
-      if (!el.classList.contains("nahida-overlay-anchor")) {
-        el.classList.add("nahida-overlay-anchor");
-        el.style.setProperty("--nahida-img", `url("${imageUrl}")`);
-      }
-    });
-  }
-
-  // 1. Initial Scan
-  applyNahidaStickers();
-
-  // 2. DOM Mutation Observer (Handles Lazy Loading/Scrolling)
-  const domObserver = new MutationObserver(() => {
-    applyNahidaStickers();
-
-    // 3. SPA Navigation Detection (Handles URL Changes without Page Reload)
-    if (location.href !== lastUrl) {
-      lastUrl = location.href;
-      console.log("🔄 YouTube SPA Navigation Detected:", lastUrl);
-      // Give YouTube a moment to render the new page elements
-      setTimeout(applyNahidaStickers, 500);
-      setTimeout(applyNahidaStickers, 1500);
+    // Add the global CSS variable to the head once
+    const style = document.createElement('style');
+    style.id = 'nahida-global-vars';
+    style.innerHTML = `:root { --nahida-img: url("${imageUrl}"); }`;
+    if (!document.getElementById('nahida-global-vars')) {
+        document.head.appendChild(style);
     }
-  });
 
-  domObserver.observe(document.body, {
-    childList: true,
-    subtree: true
-  });
+    function applyNahida() {
+        // Target high-level anchors which are stable across all YouTube page types
+        const items = document.querySelectorAll('a#thumbnail, ytd-thumbnail, .ytp-videowall-still-image');
+        items.forEach(el => {
+            if (!el.classList.contains('nahida-sticker-final')) {
+                el.classList.add('nahida-sticker-final');
 
-  // 4. Safety Heartbeat (Ensures no thumbnails are missed by weird race conditions)
-  setInterval(applyNahidaStickers, 2000);
+                // Extra safety: force parents to show our work
+                const card = el.closest('ytd-rich-grid-media, ytd-grid-video-renderer, ytd-video-renderer, ytd-rich-item-renderer');
+                if (card) (card as HTMLElement).style.overflow = "visible";
+            }
+        });
+    }
 
-  console.log("%c🍃 Nahida v2.0: Professional Wiring Engaged", "color: #4CAF50; font-weight: bold; font-size: 16px;");
-  console.log("Asset Path Verified:", imageUrl);
+    // Fast initial scan
+    applyNahida();
+
+    // High performance observer
+    const observer = new MutationObserver(applyNahida);
+    observer.observe(document.body, { childList: true, subtree: true });
+
+    // 2-second heartbeat safety
+    setInterval(applyNahida, 2000);
+
+    console.log("%c🍃 Nahida v2.4: Stable Production Mode Active", "color: #4CAF50; font-weight: bold; font-size: 16px;");
 })();

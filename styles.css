@@ -1,28 +1,41 @@
-a#thumbnail.nahida-overlay-anchor {
+/* 1. Force the Anchor to have physical space (Fixes Home Screen bug) */
+a#thumbnail.nahida-sticker-final {
   position: relative !important;
-  overflow: hidden !important;
-  display: block !important;
+  display: inline-block !important;
+  /* Matches YouTube's layout */
+  width: 100% !important;
+  aspect-ratio: 16 / 9 !important;
+  /* Prevents the 'zero height' invisibility */
 }
 
-a#thumbnail.nahida-overlay-anchor::before {
+/* 2. The Sticker Layer */
+.nahida-sticker-final::after {
   content: "" !important;
   position: absolute !important;
   inset: 0 !important;
 
-  /* Use the CSS variable injected by JS */
   background-image: var(--nahida-img) !important;
   background-size: contain !important;
   background-position: center !important;
   background-repeat: no-repeat !important;
 
   pointer-events: none !important;
-  z-index: 10 !important;
+  z-index: 9999 !important;
 
   opacity: 1 !important;
   visibility: visible !important;
+  display: block !important;
 }
 
-/* Optional: Subtle glow effect on hover */
-a#thumbnail.nahida-overlay-anchor:hover::before {
-  filter: drop-shadow(0 0 8px rgba(120, 255, 180, 0.6));
+/* 3. Global Card Overrides - Prevent Clipping */
+ytd-rich-grid-media,
+ytd-rich-item-renderer,
+ytd-grid-video-renderer,
+ytd-video-renderer {
+  overflow: visible !important;
+}
+
+/* 4. Interactive Polish */
+.nahida-sticker-final:hover::after {
+  filter: drop-shadow(0 0 10px rgba(120, 255, 180, 0.8));
 }

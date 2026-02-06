@@ -1,5 +1,5 @@
 {
-    "name": "youtube-green-overlay",
+    "name": "nahida",
     "version": "1.0.0",
     "description": "Adds a green screen overlay to all YouTube thumbnails",
     "devDependencies": {
